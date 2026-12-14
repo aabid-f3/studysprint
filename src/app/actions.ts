@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { addCard } from "@/lib/cards";
+import { addCard, getCard, setCardBox } from "@/lib/cards";
 import { createDeck } from "@/lib/decks";
-import { type CardErrors, validateCard, validateDeckName } from "@/lib/domain";
+import { type CardErrors, nextBox, validateCard, validateDeckName } from "@/lib/domain";
 
 export type CreateDeckState = { name: string; error?: string };
 
@@ -43,4 +43,17 @@ export async function addCardAction(
   revalidatePath(`/decks/${deckId}`);
   revalidatePath("/");
   return { front: "", back: "" };
+}
+
+export async function recordAnswerAction(cardId: string, correct: boolean): Promise<number> {
+  // A Server Action can be called with anything, whatever its types say.
+  if (typeof cardId !== "string" || typeof correct !== "boolean") {
+    throw new Error("Invalid answer");
+  }
+
+  const card = await getCard(cardId);
+  const box = nextBox(card.box, correct);
+  await setCardBox(cardId, box);
+  revalidatePath(`/decks/${card.deckId}`);
+  return box;
 }

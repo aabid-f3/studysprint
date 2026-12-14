@@ -14,6 +14,21 @@ export default async function DeckPage({ params }: { params: Promise<{ id: strin
         Back to all decks
       </Link>
       <h1 className="break-words text-2xl font-bold">{deck.name}</h1>
+      {deck.cards.length === 0 ? (
+        <div className="flex items-center gap-3">
+          <button disabled className="rounded bg-blue-700 px-4 py-2 text-white opacity-50">
+            Study
+          </button>
+          <p>Add a card first</p>
+        </div>
+      ) : (
+        <Link
+          href={`/decks/${deck.id}/study`}
+          className="self-start rounded bg-blue-700 px-4 py-2 text-white"
+        >
+          Study
+        </Link>
+      )}
       <AddCardForm deckId={deck.id} />
       {deck.cards.length === 0 ? (
         <p>No cards yet.</p>
