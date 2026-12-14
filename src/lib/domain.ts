@@ -1,4 +1,5 @@
 const DECK_NAME_MAX = 80;
+const CARD_TEXT_MAX = 200;
 
 export type DeckNameResult = { ok: true; name: string } | { ok: false; error: string };
 
@@ -13,4 +14,27 @@ export function validateDeckName(input: string): DeckNameResult {
 
 export function formatCardCount(count: number): string {
   return count === 1 ? "1 card" : `${count} cards`;
+}
+
+export type CardFields = { front: string; back: string };
+export type CardErrors = Partial<CardFields>;
+export type CardResult = ({ ok: true } & CardFields) | { ok: false; errors: CardErrors };
+
+function cardTextError(label: string, text: string): string | undefined {
+  if (text === "") return `${label} is required`;
+  if (text.length > CARD_TEXT_MAX) {
+    return `${label} must be ${CARD_TEXT_MAX} characters or fewer`;
+  }
+}
+
+export function validateCard(input: CardFields): CardResult {
+  const front = input.front.trim();
+  const back = input.back.trim();
+  const errors: CardErrors = {};
+  const frontError = cardTextError("Front", front);
+  const backError = cardTextError("Back", back);
+  if (frontError) errors.front = frontError;
+  if (backError) errors.back = backError;
+  if (errors.front || errors.back) return { ok: false, errors };
+  return { ok: true, front, back };
 }
